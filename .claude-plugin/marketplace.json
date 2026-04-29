@@ -1,0 +1,49 @@
+{
+  "$schema": "https://claude.ai/schemas/claude-plugin-marketplace.json",
+  "name": "design-ontology",
+  "display_name": "Design Ontology",
+  "version": "0.1.0",
+  "summary": "Curated design-system presets + skills. Pick app mode + brand tone, install tokens, components, and a stack adapter in one step.",
+  "description": "Turns the design-ontology-harness preset library into a one-command Claude Code install. Ships 20 curated presets (P0/P1/P2/P3) across 8 app modes × 5 brand tones, two stack adapters (Next.js + Tailwind + shadcn, Raw CSS Variables), 4 design-system skills, and 4 specialist agents. Korean UI is first-class: Pretendard font pairing and Hangul typography guardrails are bundled with every matching preset. Browse the full catalog in docs/CATALOG.md.",
+  "categories": [
+    "design-systems",
+    "frontend",
+    "ui",
+    "tokens",
+    "internationalization"
+  ],
+  "keywords": [
+    "design-system",
+    "design-tokens",
+    "shadcn",
+    "tailwind",
+    "nextjs",
+    "raw-css-variables",
+    "pretendard",
+    "korean",
+    "hangul",
+    "dashboard",
+    "document-content",
+    "marketing-landing",
+    "commerce",
+    "conversation-copilot",
+    "canvas-tool",
+    "community-feed",
+    "monitoring-ops",
+    "minimal-tech",
+    "editorial-warm",
+    "bold-confident",
+    "playful-soft",
+    "corporate-trust"
+  ],
+  "plugin": {
+    "manifest": ".claude-plugin/plugin.json",
+    "install_command": "/plugin install design-ontology"
+  },
+  "source": {
+    "type": "github",
+    "repository": "2000silpeed/design-ontology-plugin"
+  },
+  "status": "alpha",
+  "license": "MIT"
+}

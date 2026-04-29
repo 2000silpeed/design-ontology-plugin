@@ -1,0 +1,100 @@
+name: 새 프리셋 요청 (New Preset Request)
+description: 카탈로그에 추가됐으면 하는 새 프리셋 조합을 제안해주세요 / Suggest a new preset combination for the catalog.
+title: "[new-preset] <app_mode>--<brand_tone>: <한 줄 요약>"
+labels: ["enhancement", "new-preset"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 새 프리셋 요청
+        비어있는 셀은 `docs/CATALOG.md` 의 매트릭스에서 확인할 수 있습니다.
+        직접 기여하실 수 있다면 `design-ontology-harness` 의 `docs/CONTRIBUTING_PRESETS.md` 를 참고하세요.
+
+  - type: dropdown
+    id: app_mode
+    attributes:
+      label: app_mode (8종 중 선택)
+      options:
+        - dashboard
+        - document-content
+        - marketing-landing
+        - commerce
+        - conversation-copilot
+        - canvas-tool
+        - community-feed
+        - monitoring-ops
+    validations:
+      required: true
+
+  - type: dropdown
+    id: brand_tone
+    attributes:
+      label: brand_tone (5종 중 선택)
+      options:
+        - minimal-tech
+        - editorial-warm
+        - bold-confident
+        - playful-soft
+        - corporate-trust
+    validations:
+      required: true
+
+  - type: textarea
+    id: use_case
+    attributes:
+      label: 어떤 제품/도메인에 쓰일 예정인가요? / What product or domain?
+      description: 도메인, 타겟 사용자, 대표 화면 패턴을 적어주세요. (catalog `tags` 후보로 사용됨)
+      placeholder: "예) B2C 헬스케어 대시보드 (체중·식단·수면 트래킹). 친근한 톤, 모바일 우선, 한국어 UI."
+    validations:
+      required: true
+
+  - type: textarea
+    id: references
+    attributes:
+      label: 참고 제품·디자인 시스템 / Reference products
+      description: 공공 디자인 시스템 / 출시된 제품의 공개 자료 링크. (브랜드 도용 금지 — `CONTRIBUTING_PRESETS.md` §9)
+      placeholder: |
+        - https://...
+        - https://...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: ko_required
+    attributes:
+      label: 한국어 UI 필요 여부 / Korean UI required?
+      options:
+        - "필요 (locale_pairings.ko 필수)"
+        - "선택 (영문도 충분)"
+        - "한국어 우선 아님 (영문 only)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: 본인이 기여 가능한가요? / Can you contribute?
+      description: P3 로 본인이 직접 기여하면 6개월 owner 책임이 따릅니다 (CONTRIBUTING §7).
+      options:
+        - "예 — P3 PR 을 직접 제출하겠습니다"
+        - "아니요 — 메인테이너 큐레이션 요청"
+        - "도움 받으면 가능 (가이드 필요)"
+    validations:
+      required: true
+
+  - type: input
+    id: priority_hint
+    attributes:
+      label: 우선순위 힌트 (선택) / Priority hint
+      description: 본인 프로젝트 일정, 비슷한 수요 추정 근거 등.
+      placeholder: "예) 다음 분기 신규 프로덕트 런칭에 사용 예정"
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 확인 / Confirmation
+      options:
+        - label: 카탈로그(`docs/CATALOG.md`)에서 같은 셀이 이미 P0/P1/P2 로 채워져 있지 않은지 확인했습니다.
+          required: true
+        - label: 참고 자료는 모두 공개 자료입니다 (비공개 Figma·내부 디자인 문서 아님).
+          required: true

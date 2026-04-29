@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 프리셋 기여 가이드 / Contribute a preset
+    url: https://github.com/design-ontology/design-ontology-harness/blob/main/docs/CONTRIBUTING_PRESETS.md
+    about: 새 P3 프리셋을 PR 로 제출하기 전에 5단계 절차와 axis 가이드를 확인하세요.
+  - name: 매칭/디자인 시스템 일반 질문 / Matcher & design-system Q&A
+    url: https://github.com/design-ontology/design-ontology-plugin/discussions
+    about: 버그 아닌 일반 질문은 Discussions 에 올려주세요. (Discussions 활성화 후)

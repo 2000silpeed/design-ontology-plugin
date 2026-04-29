@@ -1,0 +1,243 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+-*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to re-release (e.g. v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build + publish GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout plugin
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Resolve tag + version
+        id: tag
+        run: |
+          if [ -n "${{ github.event.inputs.tag }}" ]; then
+            TAG="${{ github.event.inputs.tag }}"
+          else
+            TAG="${GITHUB_REF#refs/tags/}"
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Resolved tag=$TAG version=$VERSION"
+
+      - name: Verify plugin.json version matches tag
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          tag_version = os.environ["TAG_VERSION"]
+          m = json.loads(open(".claude-plugin/plugin.json").read())
+          mp = json.loads(open(".claude-plugin/marketplace.json").read())
+          errs = []
+          if m["version"] != tag_version:
+              errs.append(f"plugin.json.version={m['version']} != tag {tag_version}")
+          if mp["version"] != tag_version:
+              errs.append(f"marketplace.json.version={mp['version']} != tag {tag_version}")
+          if errs:
+              print("VERSION MISMATCH:\n - " + "\n - ".join(errs))
+              sys.exit(1)
+          print(f"ok: version={tag_version} matches both manifests")
+          PY
+        env:
+          TAG_VERSION: ${{ steps.tag.outputs.version }}
+
+      - name: Validate preset_api_version contract
+        run: |
+          python3 - <<'PY'
+          import json, re, sys
+          from pathlib import Path
+
+          plugin = json.loads(Path(".claude-plugin/plugin.json").read_text())
+          supported = plugin["supported_preset_api"]
+          print(f"supported_preset_api = {supported}")
+
+          presets_dir = Path("presets")
+          if not presets_dir.exists():
+              print("no presets/ — skipping (pre-sync)")
+              sys.exit(0)
+
+          def parse_range(r):
+              parts = r.replace(",", " ").split()
+              out = []
+              for p in parts:
+                  m = re.match(r"^(>=|<=|>|<|==|=)?(\d+\.\d+\.\d+)$", p)
+                  if not m:
+                      sys.exit(f"unparseable range: {p}")
+                  out.append((m.group(1) or ">=", tuple(int(x) for x in m.group(2).split("."))))
+              return out
+
+          def cmp(v, op, b):
+              return {">=": v>=b, ">": v>b, "<=": v<=b, "<": v<b, "==": v==b, "=": v==b}[op]
+
+          bounds = parse_range(supported)
+          violations = []
+          for d in sorted(presets_dir.iterdir()):
+              mf = d / "manifest.json"
+              if not mf.exists():
+                  continue
+              m = json.loads(mf.read_text())
+              api_v = m.get("preset_api_version", "")
+              if not re.match(r"^\d+\.\d+\.\d+$", api_v):
+                  violations.append(f"{d.name}: invalid preset_api_version '{api_v}'")
+                  continue
+              v = tuple(int(x) for x in api_v.split("."))
+              for op, b in bounds:
+                  if not cmp(v, op, b):
+                      violations.append(f"{d.name}: {api_v} violates {op}{'.'.join(str(x) for x in b)}")
+                      break
+          if violations:
+              for v in violations:
+                  print(" -", v)
+              sys.exit(1)
+          print("preset contract ok")
+          PY
+
+      - name: Generate release notes from conventional commits
+        id: notes
+        run: |
+          TAG="${{ steps.tag.outputs.tag }}"
+          PREV=$(git tag --sort=-creatordate | grep -E "^v[0-9]+\\.[0-9]+\\.[0-9]+" | grep -v "^$TAG$" | head -n1 || true)
+          echo "prev_tag=$PREV" >> "$GITHUB_OUTPUT"
+          if [ -z "$PREV" ]; then
+            RANGE=""
+            RANGE_LABEL="initial release"
+          else
+            RANGE="$PREV..$TAG"
+            RANGE_LABEL="$PREV…$TAG"
+          fi
+          echo "range_label=$RANGE_LABEL" >> "$GITHUB_OUTPUT"
+
+          mkdir -p _release
+          NOTES=_release/notes.md
+          echo "# design-ontology $TAG" > "$NOTES"
+          echo "" >> "$NOTES"
+          echo "_Range: $RANGE_LABEL_" >> "$NOTES"
+          echo "" >> "$NOTES"
+
+          add_section() {
+            local label="$1"
+            local prefix="$2"
+            local found
+            if [ -z "$RANGE" ]; then
+              found=$(git log --pretty=format:"- %s (%h)" --grep="^$prefix" --extended-regexp | head -n100 || true)
+            else
+              found=$(git log "$RANGE" --pretty=format:"- %s (%h)" --grep="^$prefix" --extended-regexp | head -n100 || true)
+            fi
+            if [ -n "$found" ]; then
+              echo "## $label" >> "$NOTES"
+              echo "" >> "$NOTES"
+              echo "$found" >> "$NOTES"
+              echo "" >> "$NOTES"
+            fi
+          }
+
+          add_section "✨ Features"           "feat(\\(.+\\))?:"
+          add_section "🐛 Fixes"              "fix(\\(.+\\))?:"
+          add_section "📦 Chores / sync"      "chore(\\(.+\\))?:"
+          add_section "📝 Docs"               "docs(\\(.+\\))?:"
+          add_section "🧪 Tests"              "test(\\(.+\\))?:"
+          add_section "♻️  Refactors"          "refactor(\\(.+\\))?:"
+
+          if [ -z "$RANGE" ]; then
+            OTHERS=$(git log --pretty=format:"- %s (%h)" --invert-grep \
+              --grep="^feat" --grep="^fix" --grep="^chore" --grep="^docs" --grep="^test" --grep="^refactor" \
+              | head -n50 || true)
+          else
+            OTHERS=$(git log "$RANGE" --pretty=format:"- %s (%h)" --invert-grep \
+              --grep="^feat" --grep="^fix" --grep="^chore" --grep="^docs" --grep="^test" --grep="^refactor" \
+              | head -n50 || true)
+          fi
+          if [ -n "$OTHERS" ]; then
+            echo "## Other" >> "$NOTES"
+            echo "" >> "$NOTES"
+            echo "$OTHERS" >> "$NOTES"
+            echo "" >> "$NOTES"
+          fi
+
+          echo "---" >> "$NOTES"
+          echo "" >> "$NOTES"
+          echo "See [docs/CATALOG.md](docs/CATALOG.md) for the preset catalog at this release." >> "$NOTES"
+          cat "$NOTES"
+
+      - name: Sync CHANGELOG.md
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os, re, datetime
+          tag = os.environ["TAG"]
+          version = os.environ["VERSION"]
+          today = datetime.date.today().isoformat()
+          notes = Path("_release/notes.md").read_text(encoding="utf-8")
+          body = notes.split("\n", 2)[-1] if "\n" in notes else ""
+
+          cl = Path("CHANGELOG.md")
+          existing = cl.read_text(encoding="utf-8") if cl.exists() else "# Changelog\n\n"
+          header = f"## {tag} — {today}\n\n{body.strip()}\n\n"
+          if f"## {tag} —" in existing:
+              print(f"CHANGELOG already contains {tag}; leaving untouched.")
+          else:
+              idx = existing.find("\n## ")
+              if idx == -1:
+                  new = existing.rstrip() + "\n\n" + header
+              else:
+                  new = existing[:idx + 1] + header + existing[idx + 1:]
+              cl.write_text(new, encoding="utf-8")
+              print(f"CHANGELOG updated with {tag}")
+          PY
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          VERSION: ${{ steps.tag.outputs.version }}
+
+      - name: Commit CHANGELOG update (if changed)
+        run: |
+          if git diff --quiet CHANGELOG.md; then
+            echo "no CHANGELOG changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BRANCH="release/changelog-${{ steps.tag.outputs.tag }}"
+          git checkout -b "$BRANCH"
+          git add CHANGELOG.md
+          git commit -m "docs(changelog): sync ${{ steps.tag.outputs.tag }}"
+          git push origin "$BRANCH"
+          if command -v gh >/dev/null; then
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "docs(changelog): sync ${{ steps.tag.outputs.tag }}" \
+              --body "Automated CHANGELOG bump for ${{ steps.tag.outputs.tag }}." || true
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ steps.tag.outputs.tag }}" \
+            --title "design-ontology ${{ steps.tag.outputs.tag }}" \
+            --notes-file _release/notes.md \
+            --verify-tag

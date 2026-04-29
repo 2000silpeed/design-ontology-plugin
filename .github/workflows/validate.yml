@@ -1,0 +1,163 @@
+name: validate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  validate-presets:
+    name: Validate preset contract
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout plugin
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check .claude-plugin manifests exist
+        run: |
+          test -f .claude-plugin/plugin.json
+          test -f .claude-plugin/marketplace.json
+
+      - name: Check plugin.json has supported_preset_api
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          m = json.loads(open(".claude-plugin/plugin.json").read())
+          assert m.get("supported_preset_api"), "plugin.json missing supported_preset_api"
+          print("supported_preset_api =", m["supported_preset_api"])
+          PY
+
+      - name: Validate preset_api_version for every preset
+        run: |
+          python3 - <<'PY'
+          import json, re, sys
+          from pathlib import Path
+
+          def parse_range(r):
+              # Minimal `>=A <B` parser. Matches harness semver_range contract.
+              parts = r.replace(",", " ").split()
+              bounds = []
+              for p in parts:
+                  m = re.match(r"^(>=|<=|>|<|==|=)?(\d+\.\d+\.\d+)$", p.strip())
+                  if not m:
+                      sys.exit(f"unparseable range: {p}")
+                  bounds.append((m.group(1) or ">=", tuple(int(x) for x in m.group(2).split("."))))
+              return bounds
+
+          def cmp(v, op, b):
+              return {
+                  ">=": v >= b, ">": v > b, "<=": v <= b, "<": v < b,
+                  "==": v == b, "=": v == b,
+              }[op]
+
+          plugin = json.loads(Path(".claude-plugin/plugin.json").read_text())
+          supported = parse_range(plugin["supported_preset_api"])
+
+          presets_dir = Path("presets")
+          if not presets_dir.exists():
+              print("no presets/ yet — skipping (pre-sync).")
+              sys.exit(0)
+
+          bad = []
+          checked = 0
+          for d in sorted(presets_dir.iterdir()):
+              mf = d / "manifest.json"
+              if not mf.exists():
+                  continue
+              checked += 1
+              m = json.loads(mf.read_text())
+              api_v = m.get("preset_api_version", "")
+              if not re.match(r"^\d+\.\d+\.\d+$", api_v):
+                  bad.append(f"{d.name}: invalid preset_api_version '{api_v}'")
+                  continue
+              v = tuple(int(x) for x in api_v.split("."))
+              for op, b in supported:
+                  if not cmp(v, op, b):
+                      bad.append(f"{d.name}: preset_api_version {api_v} violates {op}{'.'.join(str(x) for x in b)}")
+                      break
+          print(f"checked {checked} preset(s)")
+          if bad:
+              print("VIOLATIONS:")
+              for x in bad:
+                  print(" -", x)
+              sys.exit(1)
+          print("OK")
+          PY
+
+      - name: Check skills/ and agents/ directory parity
+        run: |
+          test -d skills
+          test -d agents
+          # Each skill dir must have SKILL.md
+          for d in skills/*/; do
+            test -f "${d}SKILL.md" || { echo "missing ${d}SKILL.md"; exit 1; }
+          done
+          echo "skills + agents ok"
+
+  community-preset-check:
+    name: Community preset check (new presets only)
+    runs-on: ubuntu-latest
+    needs: validate-presets
+    if: github.event_name == 'pull_request'
+    steps:
+      - name: Checkout plugin
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect new preset manifests vs base branch
+        id: detect
+        run: |
+          BASE_REF="${{ github.base_ref }}"
+          git fetch origin "$BASE_REF" --depth=1 || true
+          NEW_IDS=$(git diff --name-status "origin/${BASE_REF}"...HEAD 2>/dev/null \
+            | awk -F'\t' '$1=="A" && $2 ~ /^presets\/[^\/]+\/manifest\.json$/ {
+                split($2, parts, "/"); print parts[2]
+              }' | sort -u)
+          echo "ids<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$NEW_IDS" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
+          if [ -z "$NEW_IDS" ]; then
+            echo "No new preset manifests detected — skipping community validator."
+          else
+            echo "Detected new preset(s): $NEW_IDS"
+          fi
+
+      - name: Checkout harness repo
+        if: steps.detect.outputs.ids != ''
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.HARNESS_REPO || '2000silpeed/design-ontology-harness' }}
+          path: harness-repo
+          fetch-depth: 1
+
+      - name: Setup Python
+        if: steps.detect.outputs.ids != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run validate-community-preset.py for each new preset
+        if: steps.detect.outputs.ids != ''
+        run: |
+          set -euo pipefail
+          script="$GITHUB_WORKSPACE/harness-repo/scripts/validate-community-preset.py"
+          if [ ! -f "$script" ]; then
+            echo "harness script not found at $script — soft-skip"
+            exit 0
+          fi
+          overall=0
+          while IFS= read -r pid; do
+            [ -z "$pid" ] && continue
+            echo "::group::$pid"
+            python3 "$script" --preset-id "$pid" --presets-dir "$GITHUB_WORKSPACE/presets" || overall=$?
+            echo "::endgroup::"
+          done <<< "${{ steps.detect.outputs.ids }}"
+          exit "$overall"

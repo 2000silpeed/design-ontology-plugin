@@ -1,0 +1,61 @@
+# Bundled Font Licenses / 번들 서체 라이선스
+
+This plugin bundles font assets that are **not** covered by the MIT LICENSE.
+Each font is redistributed under its own upstream license.
+
+이 플러그인은 MIT 라이선스와 별개로 서체 자산을 번들합니다. 각 서체는 원 제작자의
+라이선스를 그대로 따르며, 재배포 시 **반드시 이 고지를 함께 배포**해야 합니다.
+
+---
+
+## Pretendard (Variable)
+
+- Upstream: https://github.com/orioncactus/pretendard
+- License: **SIL Open Font License 1.1 (OFL-1.1)** — https://scripts.sil.org/OFL
+- Credit: © Kil Hyung-jin (orioncactus)
+
+> Copyright (c) 2021 Kil Hyung-jin (https://github.com/orioncactus/pretendard)
+>
+> This Font Software is licensed under the SIL Open Font License, Version 1.1.
+> This license is copied below, and is also available with a FAQ at:
+> https://scripts.sil.org/OFL
+
+### 한국어 고지 (Korean notice)
+
+- **원 제작자**: 길형진 (orioncactus)
+- **라이선스**: SIL Open Font License 1.1
+- **고지 유지 의무**: 재배포 · 파생물 작성 시 본 고지 전문을 유지해야 합니다 (OFL §2)
+- **상표권**: "Pretendard" 라는 예약 서체 이름(RFN) 은 원본 파일 이외에 사용할 수 없습니다.
+  수정된 글리프 파일은 반드시 다른 패밀리명을 사용해야 합니다.
+- **번들 정책**: woff2 바이너리는 본 레포에 커밋되지 않으며, 설치 시점에
+  `scripts/fetch-pretendard.mjs` 가 CDN (jsDelivr via orioncactus/pretendard) 에서
+  내려받습니다. 설치 스크립트는 이 `LICENSE-FONTS` 를 폰트 자산 옆에 함께 복사합니다.
+
+Full text of the SIL OFL 1.1 is fetched alongside the font asset. When building
+with `--locale ko`, the OFL notice **must** be copied alongside the font file
+into the target repo — the adapter's `pretendard_asset_ops()` helper enforces
+this contract.
+
+---
+
+## JetBrains Mono (optional)
+
+- Upstream: https://github.com/JetBrains/JetBrainsMono
+- License: **SIL Open Font License 1.1 (OFL-1.1)** — https://scripts.sil.org/OFL
+
+Only distributed when a preset's `locale_pairings.*.mono_font` resolves to
+`JetBrains Mono`. The OFL notice applies identically.
+
+프리셋의 `locale_pairings.*.mono_font` 가 `JetBrains Mono` 로 해석될 때만 배포되며,
+OFL 고지는 Pretendard 와 동일하게 적용됩니다.
+
+---
+
+## 재배포 체크리스트 / Redistribution checklist
+
+- [ ] Preserve this `LICENSE-FONTS` file verbatim (Korean + English notices included)
+- [ ] Ship each font's OFL text alongside the binary (install script does this automatically)
+- [ ] Never rename the Reserved Font Name (RFN) — derivatives must use a different family name
+- [ ] Comply with OFL §1-§5 regardless of commercial/non-commercial use (keep original license, no standalone sale, rename modified versions)
+
+재배포 시 위 항목을 모두 만족해야 OFL 조항을 준수하는 것입니다.

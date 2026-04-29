@@ -1,0 +1,36 @@
+{
+  "$schema": "https://claude.ai/schemas/claude-plugin.json",
+  "name": "design-ontology",
+  "version": "0.1.0",
+  "description": "Design-system presets + skills for Claude Code. Pick a mode + tone, get tokens, components, and an adapter-ready install.",
+  "author": {
+    "name": "design-ontology contributors",
+    "url": "https://github.com/2000silpeed"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/2000silpeed/design-ontology-plugin",
+  "supported_preset_api": ">=1.0.0 <2.0.0",
+  "skills": [
+    "skills/design-start/SKILL.md",
+    "skills/design-customize/SKILL.md",
+    "skills/design-system-architect/SKILL.md",
+    "skills/design-system-implement/SKILL.md",
+    "skills/design-system-refactor/SKILL.md",
+    "skills/design-system-rebuild/SKILL.md"
+  ],
+  "agents": [
+    "agents/design-system-architect.md",
+    "agents/design-system-implementer.md",
+    "agents/design-system-refactor.md",
+    "agents/design-system-rebuild.md"
+  ],
+  "presets": {
+    "matrix": "presets/matrix.json",
+    "compatibility": "presets/compatibility.json",
+    "root": "presets/"
+  },
+  "adapters": {
+    "root": "adapters/",
+    "default": "nextjs-tailwind-shadcn"
+  }
+}

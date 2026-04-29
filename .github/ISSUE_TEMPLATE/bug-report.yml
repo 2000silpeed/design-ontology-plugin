@@ -1,0 +1,63 @@
+name: 버그 리포트 (Bug Report)
+description: 어댑터·매칭·설치 중 발생한 버그 / Adapter, matcher, or installer bug.
+title: "[bug] <짧은 요약>"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 버그 리포트
+        재현 가능한 정보를 함께 첨부해주세요. 프리셋 개선 요청은 `preset-feedback`,
+        새 프리셋 요청은 `new-preset` 템플릿을 사용해주세요.
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 재현 명령 / Reproduction
+      description: 명령어, 슬래시 커맨드, 사용한 인자, free-text 쿼리 등.
+      render: bash
+      placeholder: |
+        /design-start "한국어 SaaS 대시보드"
+        # 또는
+        uv run design-ontology install-preset --preset-id dashboard--minimal-tech --target-repo /tmp/foo
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대 결과 / Expected behavior
+      placeholder: "예) Top-1 으로 dashboard--minimal-tech 가 나와야 함"
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 실제 결과 / Actual behavior
+      placeholder: "예) Top-1 이 dashboard--editorial-warm 으로 나옴 / 어댑터가 tailwind.config.ts 를 덮어씀 등"
+    validations:
+      required: true
+
+  - type: textarea
+    id: env
+    attributes:
+      label: 환경 / Environment
+      description: OS, Node, Python, 플러그인 버전, harness 버전.
+      render: yaml
+      placeholder: |
+        os: macOS 14.5
+        node: v20.11.0
+        python: 3.12.4
+        plugin_version: 0.1.0
+        harness_version: 0.1.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 로그 / Logs
+      description: 에러 메시지, 스택트레이스, INSTALLED.json 내용 등.
+      render: text
+      placeholder: "전체 stderr / .ds-proposed 파일 diff / matcher rationale"
