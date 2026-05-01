@@ -26,12 +26,14 @@ AI가 생성한 UI 코드나 급하게 만든 프로토타입을, 디자인 시�
 
 ### Phase 1: 스펙 로드
 
-1. `design-system/component_specs.json` 또는 `design-system/components/component_specs.json`을 읽습니다.
+1. `design-system/IMPLEMENTATION_CONTRACT.md`를 읽습니다. 없으면 계속하되 reference 흡수 범위를 보수적으로 적용합니다.
+2. `design-system/STYLE.md` 또는 `design-system/DESIGN.md`를 읽습니다. 없으면 `system_spec.md`를 상세 기준으로 사용합니다.
+3. `design-system/component_specs.json` 또는 `design-system/components/component_specs.json`을 읽습니다.
    - 없으면 `design-system/component_inventory.json`을 읽습니다.
-2. `design-system/token_schema.json`을 읽습니다.
-3. `design-system/system_spec.md`를 읽어 브랜드 키워드, 안티 키워드, 디자인 원칙을 파악합니다.
+4. `design-system/token_schema.json`을 읽습니다.
+5. `design-system/system_spec.md`를 읽어 브랜드 키워드, 안티 키워드, 디자인 원칙을 파악합니다.
 
-이 세 파일이 리팩토링의 기준입니다. 파일이 없으면 어떤 파일이 빠졌는지 알리고 멈춥니다.
+이 파일들이 리팩토링의 기준입니다. 핵심 파일이 없으면 어떤 파일이 빠졌는지 알리고 멈춥니다.
 
 ### Phase 2: 코드베이스 스캔
 
@@ -62,6 +64,8 @@ AI가 생성한 UI 코드나 급하게 만든 프로토타입을, 디자인 시�
 **브랜드 위반**
 - 안티 키워드에 해당하는 시각적 패턴 (예: "noisy" 안티키워드인데 과한 그림자/애니메이션)
 - 브랜드 키워드와 충돌하는 인터랙션 (예: "calm"인데 bounce 애니메이션)
+- 외부 reference의 palette/type scale/navigation/copy를 흡수한 패턴
+- `--ds-*` 토큰을 쓰더라도 여러 chromatic role을 섞어 reference-like palette를 만든 패턴
 
 ### Phase 3: 리팩토링 실행
 

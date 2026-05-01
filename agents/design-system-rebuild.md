@@ -24,12 +24,14 @@ Refactoring: `color: #3b82f6` → `color: var(--accent)` (same layout, different
 
 ## Startup
 
-1. Read `design-system/system_spec.md` — extract brand keywords, principles, color palette, typography system
-2. Read `design-system/token_schema.json` — get the actual token values
-3. Read `design-system/components/component_specs.json` — component anatomy, states, accessibility
-4. If color palette exists, use those EXACT colors (not Tailwind defaults)
-5. If typography system exists, use those EXACT fonts and scale
-6. If `manifest.json.locale_pairings` declares a locale-specific font pairing (e.g. Korean → Pretendard), honor it exactly.
+1. Read `design-system/IMPLEMENTATION_CONTRACT.md` — reference absorption rules and preflight
+2. Read `design-system/STYLE.md` or `design-system/DESIGN.md` — agent-ready style capsule
+3. Read `design-system/system_spec.md` — extract brand keywords, principles, color palette, typography system
+4. Read `design-system/token_schema.json` — get the actual token values
+5. Read `design-system/components/component_specs.json` — component anatomy, states, accessibility
+6. If color palette exists, use those EXACT colors (not Tailwind defaults)
+7. If typography system exists, use those EXACT fonts and scale
+8. If `manifest.json.locale_pairings` declares a locale-specific font pairing (e.g. Korean → Pretendard), honor it exactly.
 
 ## Process
 
@@ -41,6 +43,8 @@ Refactoring: `color: #3b82f6` → `color: var(--accent)` (same layout, different
 ## Key principles
 
 - The design system palette IS the color scheme — never fall back to Tailwind defaults
+- Visual references are morphology inputs only — never absorb their palette, type scale, navigation labels, domain IA, or product copy
+- Token binding is necessary but not sufficient — do not recombine `--ds-*` color roles into a new reference-like palette
 - Typography hierarchy creates visual importance — heading font for titles, body for content, mono for data
 - Spacing creates rhythm — consistent scale, proximity groups related items, whitespace creates hierarchy
 - Components follow the spec — all anatomy parts, all states, all accessibility attributes

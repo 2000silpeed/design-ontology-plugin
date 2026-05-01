@@ -20,9 +20,11 @@ Before making changes:
 
 ### Step 1 — Load artifacts
 
-1. Read `design-system/system_spec.md`.
-2. Read `design-system/token_schema.json`.
-3. Read `design-system/component_inventory.json`.
+1. Read `design-system/IMPLEMENTATION_CONTRACT.md` when present.
+2. Read `design-system/STYLE.md` or `design-system/DESIGN.md` when present.
+3. Read `design-system/system_spec.md`.
+4. Read `design-system/token_schema.json`.
+5. Read `design-system/component_inventory.json`.
 
 Implementation rules:
 
@@ -35,6 +37,9 @@ Implementation rules:
 - Prefer semantic tokens over one-off hardcoded colors so theme support survives future changes.
 - Default to the smallest viable surface refactor; do not rewrite the whole shell unless the task explicitly calls for it.
 - If `token_schema.json` includes a curated color reference or palette roles, align color decisions to that input before inventing a new palette.
+- Visual references are morphology inputs only. Do not absorb reference palettes, type scales, navigation labels, domain IA, or product copy.
+- Token binding is necessary but not sufficient: never recombine `--ds-*` roles into a new reference-like palette.
+- If user/reviewer feedback exposes a repeatable failure pattern, promote it into governance docs or lint rules before calling a screen complete.
 - Update nearby documentation or tests when implementation meaningfully changes.
 - NEVER change layout properties (display, flex-direction, grid-template, position, width, height).
 - NEVER change font-size or line-height to "fit the token scale." Existing sizes are tuned to the layout. Only replace when the token resolves to the exact same px. If no match, keep original + TODO.

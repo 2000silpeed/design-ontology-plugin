@@ -28,7 +28,7 @@ Claude Code plugin that turns the `design-ontology-harness` preset library into 
    - ③ 색상 모드? (`both` · `light` · `dark`)
    - ④ 스택? (`nextjs-tailwind-shadcn` · `raw-css-variables`) + 한글 UI 여부
 5. **Top-3 매칭 결과 검토** — High / Medium / Low 버킷으로 표시, 각 프리셋의 Color / Typography / 대표 컴포넌트 3개 텍스트 프리뷰
-6. **설치 확인** → `design-system/` 아래 토큰·컴포넌트 스펙 + 어댑터가 `tailwind.config.ts` / `app/globals.css` / `components.json` / `public/fonts/PretendardVariable.woff2` 자동 주입
+6. **설치 확인** → `design-system/` 아래 `IMPLEMENTATION_CONTRACT.md`, `STYLE.md`, `DESIGN.md`, 토큰·컴포넌트 스펙 + 어댑터가 `tailwind.config.ts` / `app/globals.css` / `components.json` / `public/fonts/PretendardVariable.woff2` 자동 주입
 
 한 줄 자연어 매칭:
 
@@ -105,9 +105,12 @@ Korean UI 는 실험 기능이 아니라 1급 지원입니다:
 <target-repo>/
 ├── design-system/
 │   ├── INSTALLED.json         # preset_id, preset_api_version, adapter, harness_version, timestamp
+│   ├── IMPLEMENTATION_CONTRACT.md # reference 흡수 범위 + 구현 preflight
+│   ├── STYLE.md               # 사람이 읽는 스타일 캡슐
+│   ├── DESIGN.md              # agent-ready 스타일 캡슐
 │   ├── manifest.json          # 매칭된 프리셋 매니페스트 복사본 (계약 검증용)
 │   ├── blueprint/
-│   │   ├── system_spec.md     # 19섹션 설계 스펙
+│   │   ├── system_spec.md     # 21섹션 설계 스펙
 │   │   ├── token_schema.json  # 토큰 계층 구조
 │   │   └── system_ontology.json
 │   └── components/
@@ -123,6 +126,20 @@ Korean UI 는 실험 기능이 아니라 1급 지원입니다:
 
 기존 파일과 충돌하면 `<file>.ds-proposed` 로 나란히 떨어지며 사용자가 병합합니다.
 
+### 에이전트가 먼저 읽는 파일
+
+설치 후 `/design-refactor`, `/design-rebuild`, `/design-system-architect` 같은 스킬은 아래 순서로 산출물을 읽어야 합니다.
+
+1. `design-system/IMPLEMENTATION_CONTRACT.md`
+2. `design-system/STYLE.md` 또는 `design-system/DESIGN.md`
+3. `design-system/token_schema.json`
+4. `design-system/components/component_specs.md`
+5. `design-system/system_spec.md`
+
+외부 reference 이미지는 component morphology, layout density, panel/card proportion, hierarchy rhythm만 참고합니다. 색상 조합, 폰트 스케일, 제품 copy, navigation label, domain IA는 프리셋의 온톨로지와 토큰이 우선입니다.
+
+자세한 설명은 [`docs/STYLE_CAPSULE.md`](./docs/STYLE_CAPSULE.md)를 참고하세요.
+
 ---
 
 ## What ships here
@@ -135,7 +152,7 @@ Korean UI 는 실험 기능이 아니라 1급 지원입니다:
 | `skills/design-customize/SKILL.md` | `/design-customize` 프리셋 복사본 편집 | Authored here |
 | `skills/design-system-*/SKILL.md` | 4 design-system skills (architect/implement/refactor/rebuild) | Synced + hardened from harness |
 | `agents/design-system-*.md` | 4 design-system agents | Synced + hardened from harness |
-| `presets/<preset-id>/` | Preset artifacts (manifest, tokens, components, preview) | **Synced** from `design-ontology-harness/presets/` |
+| `presets/<preset-id>/` | Preset artifacts (manifest, tokens, components, preview, STYLE.md, DESIGN.md) | **Synced** from `design-ontology-harness/presets/` |
 | `presets/matrix.json` · `presets/compatibility.json` | Axis map + preset_api_version matrix | Synced |
 | `adapters/base/` | Shared adapter utilities | Synced |
 | `adapters/nextjs-tailwind-shadcn/` · `adapters/raw-css-variables/` | Stack adapters | Synced |

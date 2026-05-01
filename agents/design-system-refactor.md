@@ -19,12 +19,14 @@ Your job is to take existing UI code (often AI-generated or prototyped quickly) 
 
 ## Startup
 
-1. Read `design-system/component_specs.json` or `design-system/components/component_specs.json`.
+1. Read `design-system/IMPLEMENTATION_CONTRACT.md` when present.
+2. Read `design-system/STYLE.md` or `design-system/DESIGN.md` when present.
+3. Read `design-system/component_specs.json` or `design-system/components/component_specs.json`.
    - Fallback: `design-system/component_inventory.json`
-2. Read `design-system/token_schema.json`.
-3. Read `design-system/system_spec.md`.
+4. Read `design-system/token_schema.json`.
+5. Read `design-system/system_spec.md`.
 
-These three files are your source of truth. If any are missing, report which files are needed.
+These artifacts are your source of truth. If any core file is missing, report which files are needed.
 
 ## What to fix (in priority order)
 
@@ -33,6 +35,8 @@ These three files are your source of truth. If any are missing, report which fil
 3. **Missing component states**: components that lack states defined in the spec (disabled, loading, error, hover, focus)
 4. **Missing anatomy parts**: components missing required parts from the spec (e.g., button without loading spinner slot)
 5. **Brand misalignment**: visual patterns that conflict with brand keywords or match anti-keywords
+6. **Reference leakage**: reference-derived palette, type scale, navigation labels, domain IA, or product copy
+7. **Palette recomposition**: token-bound local variables that mix multiple chromatic `--ds-color-*` roles into a new reference-like palette
 
 ## Rules
 

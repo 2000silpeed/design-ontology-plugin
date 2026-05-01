@@ -37,10 +37,12 @@ Refactor(토큰 교체)와 다릅니다 — 레이아웃, 타이포그래피 위
 
 ### Phase 1: 스펙 로드
 
-1. `design-system/system_spec.md` — 디자인 원칙, 브랜드 키워드, 안티 키워드
-2. `design-system/token_schema.json` — 토큰 체계 (color, typography, spacing, motion)
-3. `design-system/components/component_specs.json` — 컴포넌트별 상세 스펙
-4. `design-system/component_inventory.json` — 컴포넌트 패밀리
+1. `design-system/IMPLEMENTATION_CONTRACT.md` — reference 흡수 범위와 구현 preflight
+2. `design-system/STYLE.md` 또는 `design-system/DESIGN.md` — 에이전트용 스타일 캡슐
+3. `design-system/system_spec.md` — 디자인 원칙, 브랜드 키워드, 안티 키워드
+4. `design-system/token_schema.json` — 토큰 체계 (color, typography, spacing, motion)
+5. `design-system/components/component_specs.json` — 컴포넌트별 상세 스펙
+6. `design-system/component_inventory.json` — 컴포넌트 패밀리
 
 특히 아래 정보를 반드시 추출합니다:
 - **color palette**: primary, accent, surface, semantic states (이 색상을 실제로 사용)
@@ -48,6 +50,7 @@ Refactor(토큰 교체)와 다릅니다 — 레이아웃, 타이포그래피 위
 - **design principles**: 예를 들어 "calm" → 절제된 모션, "bold" → 강한 대비
 - **component anatomy**: 각 컴포넌트의 필수 파트와 상태
 - **locale_pairings**: `manifest.json.locale_pairings[locale]`에 서체 페어링이 기록되어 있다면 그대로 적용 (예: 한글은 Pretendard)
+- **reference governance**: 외부 이미지는 형태, 밀도, 비례, 위계 리듬만 참고. 색상, 폰트, IA, copy는 흡수하지 않음
 
 ### Phase 2: 기존 화면 분석
 
@@ -64,6 +67,7 @@ Refactor(토큰 교체)와 다릅니다 — 레이아웃, 타이포그래피 위
 
 기존 코드의 시각적 결정(색상, 여백, 서체 크기, 레이아웃)은 참고하지 않습니다.
 오직 **"이 화면이 무엇을 하는가"**만 파악합니다.
+외부 reference 이미지가 주어졌다면 component morphology와 density만 참고하고, palette/type/domain IA/product copy는 버립니다.
 
 ### Phase 3: 디자인 시스템 기반 재구성
 
@@ -80,6 +84,7 @@ system_spec.md의 Color Reference에서 가져온 palette를 실제로 사용합
 
 절대로 Tailwind 기본 색상(blue-500, gray-100 등)을 쓰지 않습니다.
 CSS 변수 또는 프로젝트의 토큰 시스템으로 적용합니다.
+토큰을 사용하더라도 여러 `--ds-color-*` chromatic role을 섞어 새 reference-like palette를 만들지 않습니다.
 
 #### 3-2. 타이포그래피 위계
 
