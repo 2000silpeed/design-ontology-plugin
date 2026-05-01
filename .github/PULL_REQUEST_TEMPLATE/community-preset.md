@@ -34,10 +34,12 @@ PR 머지 전 **모두 체크**:
 - [ ] `presets/matrix.json` 에 본인 preset 엔트리를 **수동 추가** (id · app_mode · brand_tone · color_modes · default_color_mode · tags · source_project · owner · tier=P3 · locale_pairings).
 - [ ] `uv run design-ontology validate-presets` 전체 통과.
 - [ ] `uv run design-ontology lint-previews --preset-id <id>` 통과.
+- [ ] `presets/<id>/STYLE.md` 와 `presets/<id>/DESIGN.md` 가 생성됐고 `Reference Governance` / `Agent Preflight` 섹션을 포함합니다.
 - [ ] `python3 scripts/validate-community-preset.py --preset-id <id>` 결과를 PR 에 첨부 (errors=0, warnings 있으면 사유 기재).
 - [ ] `uv run design-ontology match-preset --free-text "<your natural-language query>"` Top-1 이 본인 프리셋임을 확인 (쿼리에 다른 brand_tone 키워드 `warm`/`bold`/`minimal` 등은 피할 것).
 - [ ] core HEX 3종 (primary/accent/surface_tint) 이 기존 프리셋과 **2개 이상 겹침 없음** (겹침 있으면 사유 기재). 동일 `brand_tone` 군 내에서는 0–1 겹침이 권장.
 - [ ] preview.md 5개 필수 섹션 (어떤 제품에 맞나 / Color Tokens / Typography / 대표 컴포넌트 / 주의사항) 모두 채움.
+- [ ] STYLE.md / DESIGN.md 를 수동 수정하지 않았습니다. 변경이 필요하면 harness의 governance 또는 `style_capsule.py`에서 수정했습니다.
 
 ---
 

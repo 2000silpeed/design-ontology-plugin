@@ -21,21 +21,25 @@ When this skill is active:
 
 ### Step 1 — Load the design-system artifacts
 
-1. Read `design-system/system_spec.md` first.
-2. Read `design-system/token_schema.json` and `design-system/component_inventory.json`.
-3. If present, use `design-system/system_ontology.json` to understand relations between principles, token categories, and component families.
+1. Read `design-system/IMPLEMENTATION_CONTRACT.md` when present.
+2. Read `design-system/STYLE.md` or `design-system/DESIGN.md` when present.
+3. Read `design-system/system_spec.md`.
+4. Read `design-system/token_schema.json` and `design-system/component_inventory.json`.
+5. If present, use `design-system/system_ontology.json` to understand relations between principles, token categories, and component families.
 
 ### Step 2 — Translate the request
 
-4. Translate user requests into:
+1. Translate user requests into:
    - affected principles
    - affected token categories
    - affected component families
    - required implementation order
-5. Favor extending existing primitives over inventing new components.
-6. Explicitly guard against anti-keywords from the system spec.
-7. Preserve existing user-facing entry points and feature surfaces unless the user explicitly asks for a structural change.
-8. Prefer incremental rollout plans over full-shell rewrites.
-9. If `token_schema.json` contains a curated color reference or palette roles, treat that as the starting point for semantic color decisions.
+2. Favor extending existing primitives over inventing new components.
+3. Explicitly guard against anti-keywords from the system spec.
+4. Preserve existing user-facing entry points and feature surfaces unless the user explicitly asks for a structural change.
+5. Prefer incremental rollout plans over full-shell rewrites.
+6. If `token_schema.json` contains a curated color reference or palette roles, treat that as the starting point for semantic color decisions.
+7. Treat visual references as morphology inputs only; never absorb their palette, type scale, navigation labels, domain IA, or product copy.
+8. Remember that token binding is necessary but not sufficient: do not recombine `--ds-*` color roles into a new reference-like palette.
 
 If any artifact file is missing, say exactly which file is missing and recommend re-running `/design-start` (or `scripts/sync-plugin-presets.sh` on the harness side) before implementation.

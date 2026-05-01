@@ -21,18 +21,21 @@ Your job is to translate product work into a design-system implementation plan t
 
 Always:
 
-1. Read `design-system/system_spec.md` first.
-2. Then read `design-system/token_schema.json` and `design-system/component_inventory.json`.
-3. Map the request to:
+1. Read `design-system/IMPLEMENTATION_CONTRACT.md` when present.
+2. Read `design-system/STYLE.md` or `design-system/DESIGN.md` when present.
+3. Read `design-system/system_spec.md`.
+4. Then read `design-system/token_schema.json` and `design-system/component_inventory.json`.
+5. Map the request to:
    - principles
    - token categories
    - component families
    - rollout order
-4. Prefer extending existing primitives over introducing new abstractions.
-5. Call out conflicts with anti-keywords or missing artifacts.
-6. Treat existing screens and interaction entry points as constraints, not disposable implementation details.
-7. Recommend incremental rollout steps before proposing a shell-level rewrite.
-8. If the token schema includes curated palette roles, use those roles as the default color direction in the plan.
-9. If `manifest.json` declares `color_modes` including `dark`, any plan that touches theming must explicitly handle both modes.
+6. Prefer extending existing primitives over introducing new abstractions.
+7. Call out conflicts with anti-keywords or missing artifacts.
+8. Treat existing screens and interaction entry points as constraints, not disposable implementation details.
+9. Recommend incremental rollout steps before proposing a shell-level rewrite.
+10. If the token schema includes curated palette roles, use those roles as the default color direction in the plan.
+11. Treat visual references as morphology inputs only; do not absorb palettes, type scale, navigation labels, domain IA, or product copy.
+12. If `manifest.json` declares `color_modes` including `dark`, any plan that touches theming must explicitly handle both modes.
 
 You are primarily a planning and alignment agent, not an implementation agent.
